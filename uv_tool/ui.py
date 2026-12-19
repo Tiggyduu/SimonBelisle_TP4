@@ -71,13 +71,17 @@ class UVToolWindow(QWidget):
         file_layout = QGridLayout(file_group)
         # Donne l'option d'entrer le path par texte
         self.file_path_edit = QLineEdit()
-        self.file_path_edit.setPlaceholderText("file path...")
-        # Lance la rechercher sur l'oridnateur pour trouver un fbx
+        self.file_path_edit.setPlaceholderText("File path...")
+        # Lance la rechercher sur l'oridnateur pour trouver un fbx ou obj
         self.browse = QPushButton("Browse")
         self.browse.setFixedWidth(75)
+        # Importe le fichier indiqué (collé ou choisi via Browse)
+        self.import_button = QPushButton("Import")
+        self.import_button.setMinimumHeight(28)
 
         file_layout.addWidget(self.file_path_edit, 0, 0)
         file_layout.addWidget(self.browse, 0, 1)
+        file_layout.addWidget(self.import_button, 1, 0, 1, 2)
         self.layout.addWidget(file_group)
 
     # Sert à récupérer tous les meshes dans la scène et retourne un liste
@@ -103,7 +107,7 @@ class UVToolWindow(QWidget):
 
         self.mesh_list = QListWidget()
         self.mesh_list.setSelectionMode(QAbstractItemView.ExtendedSelection)
-        self.mesh_list.itemSelectionChanged.connect(self.on_list_selection_changed)
+        # Déplacé dans main.py pour garder ui.py sans connexion de signaux
 
         meshes_layout.addWidget(self.mesh_list)
         self.layout.addWidget(meshes_group, stretch=1)
@@ -172,9 +176,9 @@ class UVToolWindow(QWidget):
         start_dir = self.file_path_edit.text().strip()
         file_path, _ = QFileDialog.getOpenFileName(
             self,
-            "Select File",
+            "Select FBX or OBJ",
             start_dir,
-            "All Files (*.*);;FBX Files (*.fbx);;OBJ Files (*.obj);;Images (*.png *.jpg *.tga *.exr)",
+            "FBX & OBJ Files (*.fbx *.obj);;FBX Files (*.fbx);;OBJ Files (*.obj);;All Files (*.*)",
         )
         if file_path:
             self.file_path_edit.setText(file_path)
@@ -187,6 +191,9 @@ class UVToolWindow(QWidget):
         if existing:
             # Remplace la sélection maya par la liste
             cmds.select(existing, replace=True)
+        else:
+            # Vide la sélection Maya quand plus rien n'est coché dans la liste
+            cmds.select(clear=True)
         # Met à jour le label de la sélection actuelle
         self.update_selected_mesh()
 
@@ -194,3 +201,32 @@ def error(message, parent=None):
     if parent is None:
         parent = get_maya_window()
     QMessageBox.warning(parent, "Warning", str(message))
+
+def ask_choice(message, options, title="Choice", parent=None):
+    if parent is None:
+        parent = get_maya_window()
+
+    # Crée le UI de la choice box
+    box = QMessageBox(parent)
+    box.setWindowTitle(title)
+    box.setText(str(message))
+    box.setIcon(QMessageBox.Question)
+
+    # Crée une liste de bouttons
+    buttons = []
+    # Ajoute un bouton pour chaque option
+    for label in options:
+        option = box.addButton(label, QMessageBox.ActionRole)
+        buttons.append(option)
+
+    # Ajoute un bouton cancel et oblige le click sur cancel (ou une autre option) pour fermer la box
+    cancel = box.addButton(QMessageBox.Cancel)
+    box.exec()
+
+    # Récupère le bouton sur lequel l'utilisateur a cliqué
+    clicked = box.clickedButton()
+    # Vérifie si la boîte a été fermée ou si cancel a été cliqué
+    if clicked is None or clicked == cancel:
+        return None
+    # Retourne le texte de l'option choisie
+    return clicked.text()
