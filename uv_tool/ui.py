@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QFileDialog,
     QMessageBox,
+    QComboBox,
 )
 from shiboken6 import wrapInstance
 
@@ -34,6 +35,7 @@ class UVToolWindow(QWidget):
         super().__init__(parent)
         self.setWindowFlags(Qt.Window)
 
+
     def build_ui(self):
         self.setWindowTitle("UV Helper Tool")
         self.setMinimumWidth(400)
@@ -44,11 +46,13 @@ class UVToolWindow(QWidget):
         self.file_path()
         self.scene_meshes()
         self.uv_actions()
+        self.export_options()
 
         # Va remplir la section scene_meshes
         self.refresh_scene_meshes()
         # Mets à jour le label qui affiche le mesh sélectionné
         self.update_selected_mesh()
+
 
     # Section selected mesh
     def selected_mesh(self):
@@ -64,6 +68,7 @@ class UVToolWindow(QWidget):
         self.layout.addWidget(selected_group)
 
         # Les commentaires de cette fonction sont généralement applicables pour les fonction ci-dessous
+
 
     # Section file path
     def file_path(self):
@@ -84,6 +89,7 @@ class UVToolWindow(QWidget):
         file_layout.addWidget(self.import_button, 1, 0, 1, 2)
         self.layout.addWidget(file_group)
 
+
     # Sert à récupérer tous les meshes dans la scène et retourne un liste
     def find_mesh(self):
         # Récupère les shapes de mesh visibles (ignore groupes, caméras, etc.)
@@ -96,6 +102,7 @@ class UVToolWindow(QWidget):
             return None
         # Tri la liste et retire les doubles au besoin
         return sorted(set(objects))
+
 
     # Ajoute la section pour afficher tous les meshes dans la scène
     def scene_meshes(self):
@@ -112,22 +119,30 @@ class UVToolWindow(QWidget):
         meshes_layout.addWidget(self.mesh_list)
         self.layout.addWidget(meshes_group, stretch=1)
 
+
     # Les différent boutons
     def uv_actions(self):
         self.generate = QPushButton("Generate uv")
         self.generate.setMinimumHeight(32)
         self.layout.addWidget(self.generate)
 
-        texel_layout = QHBoxLayout()
+        texel_layout = QGridLayout()
+
         self.get_texel = QPushButton("Get texel density")
         self.get_texel.setMinimumHeight(32)
 
         self.set_texel = QPushButton("Set texel density")
         self.set_texel.setMinimumHeight(32)
 
-        texel_layout.addWidget(self.get_texel)
-        texel_layout.addWidget(self.set_texel)
+        # Deux colonnes de largeur égale
+        texel_layout.addWidget(self.get_texel, 0, 0)
+        texel_layout.addWidget(self.set_texel, 0, 1)
+
+        texel_layout.setColumnStretch(0, 1)
+        texel_layout.setColumnStretch(1, 1)
+
         self.layout.addLayout(texel_layout)
+
 
     def refresh_scene_meshes(self):
         # blockSignals empêche de changer la sélection 
@@ -141,6 +156,7 @@ class UVToolWindow(QWidget):
             self.mesh_list.addItems(meshes)
         # Reset le blockSignals
         self.mesh_list.blockSignals(False)
+
 
     def update_selected_mesh(self):
         # Prend la sélection dans maya
@@ -156,7 +172,8 @@ class UVToolWindow(QWidget):
             self.selected_label.setText(f"Current selected mesh: {selection[0]}")
         else:
             # Affiche la sélecton avec le nombre total de sélection (-1 parce que le premier est affiché)
-            self.selected_label.setText(f"Current selected mesh: {selection[0]} (+{len(selection) - 1} more)")
+            self.selected_label.setText(f"Current selected mesh: {selection[0]} (+{len(selection) - 1} more...)")
+
 
     def get_target_meshes(self):
         # Récupère la sélection dans la liste de l'outil
@@ -172,16 +189,14 @@ class UVToolWindow(QWidget):
 
         return selection
 
+
     def on_browse_clicked(self):
+        # Permet de trouver des fichiers FBX ou OBJ sur l'ordinateur
         start_dir = self.file_path_edit.text().strip()
-        file_path, _ = QFileDialog.getOpenFileName(
-            self,
-            "Select FBX or OBJ",
-            start_dir,
-            "FBX & OBJ Files (*.fbx *.obj);;FBX Files (*.fbx);;OBJ Files (*.obj);;All Files (*.*)",
-        )
+        file_path, _ = QFileDialog.getOpenFileName(self, "Select FBX or OBJ", start_dir, "FBX & OBJ Files (*.fbx *.obj);;FBX Files (*.fbx);;OBJ Files (*.obj);;All Files (*.*)",)
         if file_path:
             self.file_path_edit.setText(file_path)
+
 
     def on_list_selection_changed(self):
         # Récupère les nomsdans la liste de l'outil
@@ -197,10 +212,54 @@ class UVToolWindow(QWidget):
         # Met à jour le label de la sélection actuelle
         self.update_selected_mesh()
 
+
+    def export_options(self):
+        export_layout = QGridLayout()
+        resolution_label = QLabel("Resolution:")
+        # Menu de résolution qui permet d'avoir un dropdown et entrer une valeur manuellement
+        self.resolution = QComboBox()
+        self.resolution.setEditable(True)
+        self.resolution.addItems(["256", "512", "1024", "2048", "4096", "8192"])
+        self.resolution.setCurrentText("1024")
+        self.resolution.setMinimumWidth(116)
+        # Résolution
+        resolution_widget = QWidget()
+        resolution_layout = QHBoxLayout(resolution_widget)
+        resolution_layout.setContentsMargins(0, 0, 0, 0)
+        resolution_layout.setSpacing(5)
+        # Met le ui de résolution au centre
+        resolution_layout.addStretch(1)
+        resolution_layout.addWidget(resolution_label)
+        resolution_layout.addWidget(self.resolution)
+        resolution_layout.addStretch(1)
+        # Bouton export
+        self.export_button = QPushButton("Export")
+        self.export_button.setMinimumHeight(32)
+        # Sépare en deux colomne pour matcher avec le bouton get et set
+        export_layout.addWidget(resolution_widget, 0, 0)
+        export_layout.addWidget(self.export_button, 0, 1)
+        export_layout.setColumnStretch(0, 1)
+        export_layout.setColumnStretch(1, 1)
+
+        self.layout.addLayout(export_layout)
+
+
+    def update_live_selection(self):
+        self.update_selection_scriptjob = cmds.scriptJob(event=["SelectionChanged", self.update_selected_mesh], protected=True)
+
+
+    def closeEvent(self, event):
+        if hasattr(self, "selection_job"):
+            if cmds.scriptJob(exists=self.selection_job):
+                cmds.scriptJob(kill=self.selection_job, force=True)
+        event.accept()
+
+
 def error(message, parent=None):
     if parent is None:
         parent = get_maya_window()
     QMessageBox.warning(parent, "Warning", str(message))
+
 
 def ask_choice(message, options, title="Choice", parent=None):
     if parent is None:
