@@ -1,48 +1,35 @@
-Travail pratique #4 (27%) - Travail Finale
+FONCTIONNEMENT :
+UV Tool permet de générer des UV rapidement et les exporter à la résolution de votre choix. Vous pouvez générer des UVs sur chaque objets sélectionnés ou créer une seule UV sheet avec toous les objets. Il est possible de get la texel density d'un objet pour la set sur une autre, vous permettant de créer des uv uniforme sur une groupe de mesh. Les explicatiosn suivantes donnent davantages d'information sur le fonctionnement de l'outil :
 
-Objectif
+Selection :
+La section sélection en haut de l'outil indiuqe quel(s) éléments sont présentement sélectionnés. Si vous sélectionnez plusieurs objets, vous pouvez le nombre exact de mesh dans votre sélection.
 
-Concevoir un outil Python pour Maya de votre choix. Il est suggéré que votre outil s’adresse à l’un des
-personas suivants: modélisateurs, animateurs ou gestionnaire de production. Ce travail vise à réunir les
-notions vues durant la session : PySide6, maya.cmds, organisation du code en plusieurs fichiers,
-interface réactive et support du CTRL+Z. L'outil doit être livré sous la forme d'un module Maya (.mod +
-code dans un folder) sur Github. Pour vous aider dans la réalisation de votre module, référez-vous à
-l'exemple suivant :
+File path :
+La section File path vous permet d'importer un fichier FBX ou OBJ. Utiliser le bouton browse pour ouvrir l'explorateur de fichier et appuyer sur le bouton import pour ouvrir votre mesh dans votre scène actuelle ou une nouvelle scène maya.
 
-https://github.com/mathgrondin/cuber
+Scene mesh :
+Cette Section montre les éléments présent dans votre scène maya à tout moment. Il est possible de l'utilisée pour sélection les meshes dans la scène, sinon, elle sert à montrer les meshes présent sur lesquels les UVs peuvent être créer (contrairement à l'outliner qui montre tous les objets maya). Le bouton refresh permet de refresh au besoin, mais le live edit devrait s'en charger dans 99% des cas.
 
+Generate UVs :
+Ce bouton permet de créer les UVs sur le(s) objet(s) sélectionné(s). Vous avez l'option de créer des UVs per object (une UV sheet par mesh) ou stacked (une UV sheet pour tous les meshes). Ce bouton lance aussi une vérification sur vos meshes pour s'assurer qu'il n'y a pas de géométrie non-manifold ou de n-gones. Vous pouvez générer des UVs sur une géométrie contenant des n-gones, maisi l vous sera impossible d'en générer sur une géométrie non-manifold. Les UVs sont toujours placé de façon automatique sur leur UV sheet.
 
-Consignes
+Get texel density :
+Ce bouton prend la texel de density pour pouvoir l'appliquer sur un autre mesh. Si plusieurs objets sont sélectionnés, le mesh avec le plus long edge sera sélectionné comme référence pour éviter que vos UVs dépassent de leur UV sheet lorsque la texel density sera modifiée avec le bouton set. Il est tout à fait possible de sélectionné manuellement un autre mesh pour prendre sa texel density si vous préferrez.
 
-• Concevoir un outil utile et validé par l’enseignant en classe
+Set texel density :
+Ce bouton permet d'appliquer la density de texel prélevée avec le bouton get. Les UVs seront de nouveau placé de façon automatique sur leur UV sheet.
 
-• Le projet doit contenir au minimum 300 lignes de code (les commentaires, les lignes vides ou le
-code inutile ne comptent pas), réparties dans au moins 3 fichiers ayant chacun une
-responsabilité distincte. (ex: main, UI, maya cmds)
+Resolution :
+Vous pouvez choisir la résolution de vos UV sheet grace au menu déroulant, ou entrer manuellement une valeur.
 
-• Livrer l'outil sous la forme d'un module Maya sur Github. Fiez-vous à l’exemple fourni (cuber).
+Export :
+Ouvre la fenêtre d'exportation lorsque vous avez complété votre travail.
 
-• Créer l'interface avec PySide6 et y inclure au minimum 5 éléments permettant de contrôler
-l'outil (case à cocher, curseur, liste déroulante, champ numérique, bouton, etc.).
-
-• La fenêtre doit rester au-dessus de Maya (always on top) et l'outil doit être réactif autant que
-possible : il réagit en direct aux changements dans l'interface et dans la scène.
-
-• Prendre en charge la commande CTRL+Z.
-
-• Gérer les erreurs (sélection vide, données invalides, etc.) à l'aide de QMessageBox, sans erreur
-Python.
-
-• Suivre les standards de programmation vus en classe (conventions de noms).
-
-• Utiliser GitHub pour versionner le projet.
-
-• Présenter l'outil devant la classe lors d'une présentation orale de 4 minutes maximum, incluant
-une démonstration.
-
-
-Remise
-
-Le lien GitHub du projet (incluant le README) devra être remis sur Moodle avant la date limite indiquée
-dans les consignes de remise sur Moodle. La présentation orale se déroule lors de la date indiquée par
-l'enseignant.
+INSTALLATION :
+1. Fermez la/ fenêtre(s) Maya ouverte(s).
+2. Ajoutez uv_tool.mod et le dossier uv_tool dans le dossier modules de maya.
+    -> Le chemin devrait ressembler à ceci : Documents\maya\*votre version de maya*\modules.
+    -> Si le dossier modules n'existe pas déjà, créez un dossier nommé "modules" et ajoutez le module uv_tool à l'intérieur.
+3. Lancer Maya et vérifiez vos shelves. Une nouvelle shelf nommée "UV Tool" devrait être apparue.
+4. Dans cette nouvelle shelf, cliquez sur l'icon de l'outil pour l'ouvrir et l'utiliser.
+5. Utilisez l'outil ;)

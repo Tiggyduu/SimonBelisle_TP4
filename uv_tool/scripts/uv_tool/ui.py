@@ -122,7 +122,7 @@ class UVToolWindow(QWidget):
 
     # Les différent boutons
     def uv_actions(self):
-        self.generate = QPushButton("Generate uv")
+        self.generate = QPushButton("Generate UVs")
         self.generate.setMinimumHeight(32)
         self.layout.addWidget(self.generate)
 
@@ -214,14 +214,39 @@ class UVToolWindow(QWidget):
 
 
     def export_options(self):
+        from PySide6.QtGui import QIntValidator
+
         export_layout = QGridLayout()
         resolution_label = QLabel("Resolution:")
         # Menu de résolution qui permet d'avoir un dropdown et entrer une valeur manuellement
         self.resolution = QComboBox()
         self.resolution.setEditable(True)
+        self.resolution.setValidator(QIntValidator(1, 16384, self.resolution))
         self.resolution.addItems(["256", "512", "1024", "2048", "4096", "8192"])
         self.resolution.setCurrentText("1024")
         self.resolution.setMinimumWidth(116)
+
+        def on_resolution_changed():
+            # Doit strip parce que le QComboBox donne un texte
+            resolution_value = self.resolution.currentText().strip()
+            if not resolution_value:
+                return
+            try:
+                value = int(resolution_value)
+            except ValueError:
+                optimal = False
+            else:
+                # Vérifie si la valeur est un power of two
+                optimal = value > 0 and (value & (value - 1)) == 0
+            # Affiche un message d'erreur si la résolution n'est pas optimale (mais c'est possible de continuer)
+            if not optimal:
+                error("Resolution is not a power of two (not optimal, but you can still export).", parent=self)
+
+        # Vérifie si la valeur a changée pour vérifier la nouvelle valeur
+        line_edit = self.resolution.lineEdit()
+        if line_edit is not None:
+            line_edit.editingFinished.connect(on_resolution_changed)
+
         # Résolution
         resolution_widget = QWidget()
         resolution_layout = QHBoxLayout(resolution_widget)
@@ -247,15 +272,30 @@ class UVToolWindow(QWidget):
     def update_live_selection(self):
         self.update_selection_scriptjob = cmds.scriptJob(event=["SelectionChanged", self.update_selected_mesh], protected=True)
 
+    def update_live_meshes(self):
+        self.mesh_scriptjobs = [
+            cmds.scriptJob(event=["DagObjectCreated", self.refresh_scene_meshes], protected=True),
+            cmds.scriptJob(event=["NameChanged", self.refresh_scene_meshes], protected=True),
+            cmds.scriptJob(event=["SceneOpened", self.refresh_scene_meshes], protected=True),
+            cmds.scriptJob(event=["NewSceneOpened", self.refresh_scene_meshes], protected=True),
+        ]
 
     def closeEvent(self, event):
-        if hasattr(self, "selection_job"):
-            if cmds.scriptJob(exists=self.selection_job):
-                cmds.scriptJob(kill=self.selection_job, force=True)
+        job_ids = []
+        for attr in ("update_selection_scriptjob", "update_meshes_scriptjob", "selection_job"):
+            job_id = getattr(self, attr, None)
+            if job_id is not None:
+                job_ids.append(job_id)
+        job_ids.extend(getattr(self, "mesh_scriptjobs", []))
+
+        for job_id in job_ids:
+            if cmds.scriptJob(exists=job_id):
+                cmds.scriptJob(kill=job_id, force=True)
         event.accept()
 
 
 def error(message, parent=None):
+    # Print des messages en paramètre
     if parent is None:
         parent = get_maya_window()
     QMessageBox.warning(parent, "Warning", str(message))
@@ -264,24 +304,20 @@ def error(message, parent=None):
 def ask_choice(message, options, title="Choice", parent=None):
     if parent is None:
         parent = get_maya_window()
-
     # Crée le UI de la choice box
     box = QMessageBox(parent)
     box.setWindowTitle(title)
     box.setText(str(message))
     box.setIcon(QMessageBox.Question)
-
     # Crée une liste de bouttons
     buttons = []
     # Ajoute un bouton pour chaque option
     for label in options:
         option = box.addButton(label, QMessageBox.ActionRole)
         buttons.append(option)
-
     # Ajoute un bouton cancel et oblige le click sur cancel (ou une autre option) pour fermer la box
     cancel = box.addButton(QMessageBox.Cancel)
     box.exec()
-
     # Récupère le bouton sur lequel l'utilisateur a cliqué
     clicked = box.clickedButton()
     # Vérifie si la boîte a été fermée ou si cancel a été cliqué

@@ -51,6 +51,7 @@ def main():
     tool_window = ui.UVToolWindow()
     tool_window.build_ui()
     tool_window.update_live_selection()
+    tool_window.update_live_meshes()
 
     # Met le ui au milieu de la fenêtre maya
     tool_window.adjustSize()
