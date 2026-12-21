@@ -1,5 +1,5 @@
-
-from uv_tool import ui, uv_generator
+from uv_tool import ui
+from uv_tool import uv_generator
 
 tool_window = None
 
