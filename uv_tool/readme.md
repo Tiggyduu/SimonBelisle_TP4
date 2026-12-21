@@ -1,4 +1,5 @@
 FONCTIONNEMENT :
+
 UV Tool permet de générer des UV rapidement et les exporter à la résolution de votre choix. Vous pouvez générer des UVs sur chaque objets sélectionnés ou créer une seule UV sheet avec toous les objets. Il est possible de get la texel density d'un objet pour la set sur une autre, vous permettant de créer des uv uniforme sur une groupe de mesh. Les explicatiosn suivantes donnent davantages d'information sur le fonctionnement de l'outil :
 
 Selection :

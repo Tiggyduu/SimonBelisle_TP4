@@ -164,12 +164,12 @@ class UVToolWindow(QWidget):
 
         if not selection:
             # Si rien n'est sélectionné, on affiche None
-            self.selected_label.setText("Current selected mesh: None")
+            self.selected_label.setText("Current selected mesh : None")
             return
         # Vérifie s'il y a plusieurs sélections
         if len(selection) == 1:
             # Afficher la sélection
-            self.selected_label.setText(f"Current selected mesh: {selection[0]}")
+            self.selected_label.setText(f"Current selected mesh : {selection[0]}")
         else:
             # Affiche la sélecton avec le nombre total de sélection (-1 parce que le premier est affiché)
             self.selected_label.setText(f"Current selected mesh: {selection[0]} (+{len(selection) - 1} more...)")
@@ -217,7 +217,7 @@ class UVToolWindow(QWidget):
         from PySide6.QtGui import QIntValidator
 
         export_layout = QGridLayout()
-        resolution_label = QLabel("Resolution:")
+        resolution_label = QLabel("Resolution :")
         # Menu de résolution qui permet d'avoir un dropdown et entrer une valeur manuellement
         self.resolution = QComboBox()
         self.resolution.setEditable(True)
