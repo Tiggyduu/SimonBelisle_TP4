@@ -22,7 +22,6 @@ def on_refresh():
 
 
 def on_generate():
-    print("hey")
     uv_generator.generate_uvs(tool_window)
 
 
